@@ -1,5 +1,5 @@
-//  sandbox/main.cpp (Tessera)
-//  Tessera — Math expression parser, evaluator and visualizer.
+//  main.cpp (TrajectoryLab)
+//  TrajectoryLab — A cross-platform 2D projectile motion simulator trajectory.
 //
 //  Copyright (C) 2026 Alexander Sharzhukov
 //
@@ -15,3 +15,5 @@
 //
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#include <trajectory/common.hpp>
