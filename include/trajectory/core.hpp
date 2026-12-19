@@ -16,9 +16,7 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-#include <cstdint>
-#include <trajectory/common.hpp>
-#include <trajectory/core.hpp>
+#pragma once
 
 namespace trajectory {
     class Trajectory {
@@ -30,14 +28,14 @@ namespace trajectory {
         float m_startValueDropSpeed; //g
 
         //diap const var
-        const float kMAX_VALUESPEED = 100.0f;
-        const float kMIN_VALUESPEED = 0.0f;
-        const float kMAX_VALUECORNER = 90.0f;
-        const float kMIN_VALUECORNERD = 0.0f;
-        const float kMAX_VALUEHEIGHT = 100.0f;
-        const float kMIN_VALUEHEIGHT = 0.0f;
-        const float kMAX_VALUEDROPSPEED = 30.0f;
-        const float kMIN_VALUEDROPSPEED = 0.1f;
+        static constexpr float kMAX_VALUESPEED = 100.0f;
+        static constexpr float kMIN_VALUESPEED = 0.0f;
+        static constexpr float kMAX_VALUECORNER = 90.0f;
+        static constexpr float kMIN_VALUECORNERD = 0.0f;
+        static constexpr float kMAX_VALUEHEIGHT = 100.0f;
+        static constexpr float kMIN_VALUEHEIGHT = 0.0f;
+        static constexpr float kMAX_VALUEDROPSPEED = 30.0f;
+        static constexpr float kMIN_VALUEDROPSPEED = 0.1f;
 
 
 
@@ -55,7 +53,7 @@ namespace trajectory {
         PairSpeed f_calcValueSpeed(float valueSpeed);
 
         float m_valueVerticalSpeed_timeSpeed;
-        float f_calcValueVerticalSpeed_timeSpeed(float valueSpeed);
+        float f_calcValueVerticalSpeed_timeSpeed(float timeSpeed);
 
         //Coordinates
         struct PairCoords {
@@ -68,6 +66,9 @@ namespace trajectory {
         float m_valueFullSpeed;
         float f_calcValueFullSpeed_timeSpeed();
 
+
+        float m_valueFullFlightTime;
+        float f_calcValueFullFlightTime();
     public:
 
         Trajectory();
@@ -76,12 +77,5 @@ namespace trajectory {
         void f_setStartValueCorner(float valueCorner);
         void f_setStartValueHeight(float valueHeight);
         void f_setStartValueDropSpeed(float valueDropSpeed);
-
-        float f_getStartValueSpeed();
-        float f_getStartValueCorner();
-        float f_getStartValueHeight();
-        float f_getStartValueDropSpeed();
-
-
     };
 }

@@ -17,53 +17,74 @@
 //  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #include <trajectory/core.hpp>
+#include <cmath>
 
 namespace trajectory {
     Trajectory::Trajectory() {
-            m_startValueSpeed = 20.0f;
-            m_startValueCorner = 45.0f;
-            m_startValueHeight = 0.0f;
-            m_startValueDropSpeed = 9.81f;
-        }
+        m_startValueSpeed = 20.0f;
+        m_startValueCorner = 45.0f;
+        m_startValueHeight = 0.0f;
+        m_startValueDropSpeed = 9.81f;
+
+        m_timeSpeed = 0.0f;
+        m_valueRadCorner = f_calcValueRadCorner(m_startValueCorner);
+        m_pairSpeed = f_calcValueSpeed(m_startValueSpeed);
+        m_valueVerticalSpeed_timeSpeed = f_calcValueVerticalSpeed_timeSpeed(m_timeSpeed);
+        m_pairCords = f_calcValueCoord_timeSpeed();
+        m_valueFullSpeed = f_calcValueFullSpeed_timeSpeed();
+    }
 
     void Trajectory::f_setStartValueSpeed(float valueSpeed) {
         m_startValueSpeed = valueSpeed;
         m_pairSpeed = f_calcValueSpeed(valueSpeed);
-        m_valueVerticalSpeed_timeSpeed = f_calcValueVerticalSpeed_timeSpeed(valueSpeed);
+        m_valueVerticalSpeed_timeSpeed = f_calcValueVerticalSpeed_timeSpeed(m_timeSpeed);
+        m_pairCords = f_calcValueCoord_timeSpeed();
+        m_valueFullSpeed = f_calcValueFullSpeed_timeSpeed();
     }
     void Trajectory::f_setStartValueCorner(float valueCorner) {
         m_startValueCorner = valueCorner;
         m_valueRadCorner = f_calcValueRadCorner(valueCorner);
+        m_pairSpeed = f_calcValueSpeed(m_startValueSpeed);
+        m_valueVerticalSpeed_timeSpeed = f_calcValueVerticalSpeed_timeSpeed(m_timeSpeed);
+        m_pairCords = f_calcValueCoord_timeSpeed();
+        m_valueFullSpeed = f_calcValueFullSpeed_timeSpeed();
     }
-    void Trajectory::f_setStartValueHeight(float valueHeight) { m_startValueHeight = valueHeight; }
-    void Trajectory::f_setStartValueDropSpeed(float valueDropSpeed) { m_startValueDropSpeed = valueDropSpeed; }
-
-    float Trajectory::f_getStartValueSpeed() { return m_startValueSpeed; }
-    float Trajectory::f_getStartValueCorner() { return m_startValueCorner; }
-    float Trajectory::f_getStartValueHeight() { return m_startValueHeight; }
-    float Trajectory::f_getStartValueDropSpeed() { return m_startValueDropSpeed; }
-
+    void Trajectory::f_setStartValueHeight(float valueHeight) {
+        m_startValueHeight = valueHeight;
+        m_pairCords = f_calcValueCoord_timeSpeed();
+    }
+    void Trajectory::f_setStartValueDropSpeed(float valueDropSpeed) {
+        m_startValueDropSpeed = valueDropSpeed;
+        m_valueVerticalSpeed_timeSpeed = f_calcValueVerticalSpeed_timeSpeed(m_timeSpeed);
+        m_pairCords = f_calcValueCoord_timeSpeed();
+        m_valueFullSpeed = f_calcValueFullSpeed_timeSpeed();
+    }
 
     //private calc
     float Trajectory::f_calcValueRadCorner(float valueCorner) {
-        return (valueCorner * static_cast<float>(std::numbers::pi / 180.0f));
+        const float kPI = 3.14159265358979323846f;
+        return (valueCorner * (kPI / 180.0f));
     }
 
-    PairSpeed Trajectory::f_calcValueSpeed(float valueSpeed) {
-        return {(m_startValueSpeed * std::cos(m_valueRadCorner)), (m_startValueSpeed * std::sin(m_valueRadCorner))};
+    Trajectory::PairSpeed Trajectory::f_calcValueSpeed(float valueSpeed) {
+        if (m_startValueCorner == kMAX_VALUECORNER) {
+            return {0.0f, valueSpeed};
+        }
+
+        return {(valueSpeed * std::cos(m_valueRadCorner)), (valueSpeed * std::sin(m_valueRadCorner))};
     }
 
-    float Trajectory::f_calcValueVerticalSpeed_timeSpeed(float valueSpeed){
-        return (m_ValueSpeed.m_valueVerticalSpeed - (m_startValueDropSpeed * m_timeSpeed));
+    float Trajectory::f_calcValueVerticalSpeed_timeSpeed(float timeSpeed) {
+        return (m_pairSpeed.m_valueVerticalSpeed - (m_startValueDropSpeed * timeSpeed));
     }
 
-    PairCoords Trajectory::f_calcValueCoord_timeSpeed() {
+    Trajectory::PairCoords Trajectory::f_calcValueCoord_timeSpeed() {
         float tmp_valueCoordX_timeSpeed;
         float tmp_valueCoordY_timeSpeed;
 
         tmp_valueCoordX_timeSpeed = (m_pairSpeed.m_valueHorisontSpeed * m_timeSpeed);
-        tmp_valueCoordY_timeSpeed = (m_startValueHeight + m_pairSpeed.m_valueVerticalSpeed *
-            (m_timeSpeed - m_startValueCorner * ((m_timeSpeed * m_timeSpeed) / 2)));
+        tmp_valueCoordY_timeSpeed = (m_startValueHeight + (m_pairSpeed.m_valueVerticalSpeed * m_timeSpeed) -
+            (m_startValueDropSpeed * ((m_timeSpeed * m_timeSpeed) / 2.0f)));
 
         return {tmp_valueCoordX_timeSpeed, tmp_valueCoordY_timeSpeed};
     }
@@ -71,5 +92,11 @@ namespace trajectory {
     float Trajectory::f_calcValueFullSpeed_timeSpeed() {
         return (std::sqrt((m_pairSpeed.m_valueHorisontSpeed * m_pairSpeed.m_valueHorisontSpeed) +
             (m_valueVerticalSpeed_timeSpeed * m_valueVerticalSpeed_timeSpeed)));
+    }
+
+    float Trajectory::f_calcValueFullFlightTime() {
+        return ((m_pairSpeed.m_valueVerticalSpeed +
+            std::sqrt((m_pairSpeed.m_valueVerticalSpeed * m_pairSpeed.m_valueVerticalSpeed) +
+            (2.0f * m_startValueDropSpeed * m_startValueHeight))) / m_startValueDropSpeed);
     }
 }
