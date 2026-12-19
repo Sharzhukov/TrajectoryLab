@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(TrajectoryLab VERSION 0.1.0 LANGUAGES C CXX)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Use the locally installed raylib if available. Otherwise fetch a fixed version.
 option(TRAJECTORYLAB_FETCH_RAYLIB "Download raylib when it is not installed" ON)
@@ -25,11 +26,7 @@ endif()
 
 add_executable(TrajectoryLab
     main.cpp
-    src/App.cpp
-    src/PhysicsModel.cpp
-    src/Simulation.cpp
-    src/TrajectoryRenderer.cpp
-    src/UI.cpp
+    src/common.cpp
 )
 
 target_compile_features(TrajectoryLab PRIVATE cxx_std_17)
