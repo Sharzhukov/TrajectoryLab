@@ -1,0 +1,19 @@
+# Build files
+/build/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/compile_commands.json
+/CMakeUserPresets.json
+
+# Compiled binaries and debug symbols
+*.o
+*.obj
+*.exe
+*.pdb
+*.dSYM/
+
+# Operating system files
+.DS_Store
+Thumbs.db
